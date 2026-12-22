@@ -9,9 +9,8 @@ interface ToolbarProps {
     onToolChange: (tool: "brush" | "eraser") => void;
 }
 
-const COLORS = ["#1C1814", "#C2391F", "#D9A441", "#4A6B3A", "#2A3F8F", "#8A4B24", "#FBF7EC"];
-
-const BRUSH_SIZES = [3, 8, 16, 30];
+export const COLORS = ["#1C1814", "#C2391F", "#D9A441", "#4A6B3A", "#2A3F8F", "#8A4B24", "#FBF7EC"];
+export const BRUSH_SIZES = [3, 8, 16, 30];
 
 function Toolbar({
     color,
@@ -28,7 +27,7 @@ function Toolbar({
                     className={`tool-button ${tool === "brush" ? "active" : ""}`}
                     onClick={() => onToolChange("brush")}
                     aria-label="Pinceau"
-                    title="Pinceau"
+                    title="Pinceau (P)"
                 >
                     ✎
                 </button>
@@ -37,7 +36,7 @@ function Toolbar({
                     className={`tool-button ${tool === "eraser" ? "active" : ""}`}
                     onClick={() => onToolChange("eraser")}
                     aria-label="Gomme"
-                    title="Gomme"
+                    title="Gomme (G)"
                 >
                     ✂
                 </button>
@@ -46,14 +45,14 @@ function Toolbar({
             <div className="separator" />
 
             <div className="color-palette">
-                {COLORS.map((item) => (
+                {COLORS.map((item, i) => (
                     <button
                         key={item}
                         className={`color ${color === item ? "active" : ""}`}
                         style={{ backgroundColor: item }}
                         onClick={() => onColorChange(item)}
                         aria-label={`Couleur ${item}`}
-                        title={item}
+                        title={`${item} (${i + 1})`}
                     />
                 ))}
 
@@ -64,6 +63,7 @@ function Toolbar({
                         value={color}
                         onChange={(e) => onColorChange(e.target.value)}
                         aria-label="Sélecteur de couleur personnalisée"
+                        title="Couleur personnalisée (C)"
                     />
                 </label>
             </div>
