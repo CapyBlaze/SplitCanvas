@@ -1,6 +1,0 @@
-[ ] probleme dans le téléchangement et l'enregistrement des images qui son couper
-[ ] améliorer la galerie avec des infos sous le tableau
-[ ] faire gestion de plusieur tableau, quand on change on garde le canvas juste le bord qui change
-[ ] faire des infos admin pour voir les tableau et les joueurs connectés
-[ ] faire un bouton pour reset le tableau
-[ ] mettre des racouie via le clavier

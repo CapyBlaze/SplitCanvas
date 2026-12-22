@@ -1,5 +1,12 @@
 export type Side = "left" | "right";
 
+export interface Artwork {
+    room: string;
+    name: string;
+    image: string;
+    updatedAt: number;
+}
+
 export interface Stroke {
     id: string;
     color: string;
@@ -19,4 +26,6 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
     "stroke:new": (stroke: Stroke) => void;
     "stroke:undo": () => void;
+    "gallery:save": (image: string, done: (name: string | null) => void) => void;
+    "gallery:list": (done: (list: Artwork[]) => void) => void;
 }

@@ -35,8 +35,70 @@
     background: rgba(10, 14, 12, 0.94);
     color: #e8dfc8;
 
-    & img {
-        width: min(320px, 90vw);
-        height: fit-content;
+    & header {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
     }
+
+    & figure {
+        width: min(320px, 90vw);
+        margin: 0;
+        text-align: center;
+    }
+
+    & img {
+        width: 100%;
+        height: auto;
+    }
+
+    & figcaption {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    & input {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(232, 223, 200, 0.3);
+        color: inherit;
+        text-align: center;
+        font:
+            italic 20px "Cormorant Garamond",
+            Georgia,
+            serif;
+    }
+
+    & small {
+        opacity: 0.6;
+    }
+
+    & figcaption div {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    & a,
+    & button {
+        background: none;
+        border: none;
+        color: #d9a441;
+        font: 14px sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+    }
+}
+
+.toast.toast-bottom {
+    top: auto;
+    right: auto;
+    bottom: 60px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 3;
+    white-space: nowrap;
 }

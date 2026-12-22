@@ -1,6 +1,7 @@
 import type { Server } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents, Stroke } from "@splitcanvas/shared";
 import type { Side } from "@splitcanvas/shared";
+import { publicArtworks, saveArtwork } from "./gallery.js";
 
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
@@ -9,7 +10,7 @@ export function registerSockets(io: AppServer) {
 
     io.on("connection", (socket) => {
         const code = String(socket.handshake.auth.room ?? "");
-        if (!/^[A-Z0-9]{6}$/.test(code)) {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(code)) {
             socket.disconnect();
             return;
         }
@@ -38,6 +39,14 @@ export function registerSockets(io: AppServer) {
             if (!side || !last) return;
             room.strokes = room.strokes.filter((s) => s.id !== last.id);
             io.to(code).emit("strokes:reset", room.strokes);
+        });
+
+        socket.on("gallery:save", (image, done) => {
+            done(side ? saveArtwork(code, image) : null);
+        });
+
+        socket.on("gallery:list", (done) => {
+            done(publicArtworks());
         });
 
         socket.on("disconnect", () => {
