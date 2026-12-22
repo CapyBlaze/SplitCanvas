@@ -21,3 +21,19 @@
         letter-spacing: 0.05em;
     }
 }
+
+.invite {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    padding: 6px 14px;
+    background: transparent;
+    color: #e8dfc8;
+    border: 1px solid rgba(232, 223, 200, 0.35);
+    border-radius: 999px;
+    font:
+        italic 15px "Cormorant Garamond",
+        Georgia,
+        serif;
+    cursor: pointer;
+}

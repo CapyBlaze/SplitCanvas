@@ -8,8 +8,11 @@ export function registerSockets(io: AppServer) {
     const rooms = new Map<string, { sides: Map<string, Side>; strokes: Stroke[] }>();
 
     io.on("connection", (socket) => {
-        const code = String(socket.handshake.auth.room ?? "").slice(0, 12);
-        if (!code) return socket.disconnect();
+        const code = String(socket.handshake.auth.room ?? "");
+        if (!/^[A-Z0-9]{6}$/.test(code)) {
+            socket.disconnect();
+            return;
+        }
 
         const room = rooms.get(code) ?? { sides: new Map<string, Side>(), strokes: [] };
         rooms.set(code, room);
@@ -20,16 +23,19 @@ export function registerSockets(io: AppServer) {
         if (side) room.sides.set(socket.id, side);
 
         socket.emit("side", side);
+        io.to(code).emit("users:count", room.sides.size);
         room.strokes.forEach((stroke) => socket.emit("stroke:new", stroke));
 
         socket.on("stroke:new", (stroke) => {
-            if (!room.sides.has(socket.id)) return;
-            room.strokes.push(stroke);
-            socket.to(code).emit("stroke:new", stroke);
+            if (!side) return;
+            const safe = { ...stroke, side };
+            room.strokes.push(safe);
+            socket.to(code).emit("stroke:new", safe);
         });
 
         socket.on("disconnect", () => {
             room.sides.delete(socket.id);
+            io.to(code).emit("users:count", room.sides.size);
         });
     });
 }

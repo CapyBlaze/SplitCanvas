@@ -68,7 +68,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: 0 6px 10px;
+    padding: 0 6px 10px;
     text-align: center;
 
     background: rgba(30, 20, 8, 0.13);
@@ -89,5 +89,9 @@
 
     &.full {
         inset: 0;
+    }
+
+    &.center {
+        align-items: center;
     }
 }

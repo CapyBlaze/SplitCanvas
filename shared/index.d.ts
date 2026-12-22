@@ -6,6 +6,7 @@ export interface Stroke {
     size: number;
     points: { x: number; y: number }[];
     tool: "brush" | "eraser";
+    side: Side;
 }
 
 export interface ServerToClientEvents {

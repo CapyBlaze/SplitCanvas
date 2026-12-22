@@ -1,11 +1,13 @@
-import { room } from "../../services/socket";
 import "./Header.css";
 
 function Header() {
     return (
         <>
-            <button onClick={() => navigator.clipboard.writeText(window.location.href)}>
-                Salon {room} : Coper le lien
+            <button
+                className="invite"
+                onClick={() => navigator.clipboard.writeText(window.location.href)}
+            >
+                Inviter
             </button>
 
             <header className="header">

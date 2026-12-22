@@ -25,6 +25,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
     const isDrawing = useRef(false);
     const lastPoint = useRef<Point | null>(null);
     const [side, setSide] = useState<Side | null>(null);
+    const [players, setPlayers] = useState(0);
 
     const optionsRef = useRef({
         color,
@@ -117,6 +118,9 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         };
 
         context.save();
+        context.beginPath();
+        context.rect(stroke.side === "right" ? width / 2 : 0, 0, width / 2, height);
+        context.clip();
         context.lineCap = "round";
 
         if (stroke.tool === "eraser") {
@@ -145,26 +149,19 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
     useEffect(() => {
         socket.on("side", setSide);
         socket.on("stroke:new", drawStroke);
+        socket.on("users:count", setPlayers);
         socket.connect();
 
         return () => {
             socket.off("side", setSide);
             socket.off("stroke:new", drawStroke);
+            socket.off("users:count", setPlayers);
         };
     }, [drawStroke]);
 
-    const clampToMySide = (point: Point, rect: DOMRect): Point => {
-        const radius = optionsRef.current.brushSize / 2;
-        const min = side === "right" ? rect.width / 2 + radius : radius;
-        const max = side === "right" ? rect.width - radius : rect.width / 2 - radius;
-
-        return {
-            x: Math.max(min, Math.min(point.x, max)),
-            y: point.y,
-        };
-    };
-
     const paint = (start: Point, end: Point, rect: DOMRect) => {
+        if (!side) return;
+
         const { tool, color, brushSize } = optionsRef.current;
         const stroke: Stroke = {
             id: `${Date.now()}-${Math.random()}`,
@@ -175,6 +172,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
                 x: p.x / rect.width,
                 y: p.y / rect.height,
             })),
+            side,
         };
 
         drawStroke(stroke);
@@ -182,7 +180,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
     };
 
     const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-        if (!side || (event.button !== 0 && event.pointerType === "mouse")) return;
+        if (!side || players < 2 || (event.button !== 0 && event.pointerType === "mouse")) return;
 
         const rect = event.currentTarget.getBoundingClientRect();
         const point = getPoint(event);
@@ -193,9 +191,9 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         lastPoint.current = point;
 
         paint(
-            lastPoint.current,
+            point,
             {
-                x: lastPoint.current.x + 0.1,
+                x: point.x + 0.1,
                 y: point.y + 0.1,
             },
             rect,
@@ -206,7 +204,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         if (!isDrawing.current || !lastPoint.current) return;
 
         const rect = event.currentTarget.getBoundingClientRect();
-        const point = clampToMySide(getPoint(event), rect);
+        const point = getPoint(event);
         paint(lastPoint.current, point, rect);
         lastPoint.current = point;
     };
@@ -226,5 +224,6 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         handlePointerMove,
         handlePointerUp,
         side,
+        players,
     };
 }
