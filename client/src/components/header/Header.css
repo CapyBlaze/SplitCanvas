@@ -36,4 +36,37 @@
         Georgia,
         serif;
     cursor: pointer;
+    transition:
+        background 0.2s,
+        transform 0.1s;
+
+    &:hover {
+        background: rgba(232, 223, 200, 0.12);
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        transform: scale(0.94);
+    }
+}
+
+.toast {
+    position: fixed;
+    top: 56px;
+    right: 14px;
+    padding: 6px 12px;
+    background: #e8dfc8;
+    color: #1c1814;
+    font:
+        italic 15px "Cormorant Garamond",
+        Georgia,
+        serif;
+    animation: toast-in 0.25s ease-out;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
 }
