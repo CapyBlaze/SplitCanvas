@@ -1,0 +1,78 @@
+:root {
+    --w: min(92vw, max(320px, calc((100svh - 260px) * 1.178)));
+
+    --ink: #e8dfc9;
+    --mute: #8d9a8f;
+    --wall: #1c2520;
+
+    color-scheme: dark;
+    box-sizing: border-box;
+
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    color: var(--ink);
+
+    font-size: 17px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 500;
+
+    background: radial-gradient(
+        ellipse 70% 60% at 50% 38%,
+        #2c3a32 0%,
+        var(--wall) 55%,
+        #121815 100%
+    );
+}
+
+.application {
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.workspace {
+    position: relative;
+
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+@media (max-width: 600px) {
+    :root {
+        --w: min(92vw, max(280px, calc((100svh - 220px) * 1.178)));
+    }
+
+    .header {
+        padding-top: 20px;
+    }
+}

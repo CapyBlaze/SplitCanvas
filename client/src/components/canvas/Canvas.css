@@ -1,0 +1,87 @@
+.canvas-container {
+    position: relative;
+    width: var(--w);
+    max-width: 1000px;
+    aspect-ratio: 2880 / 1620;
+    margin: auto;
+}
+
+.paper {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #efe7d3;
+    box-shadow: inset 0 0 36px rgba(40, 25, 5, 0.5);
+}
+
+#drawingCanvas {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background-color: #efe7d3;
+    box-shadow: inset 0 0 36px rgba(40, 25, 5, 0.5);
+
+    clip-path: url(#cadreClip);
+
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.clip-definitions {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.seam {
+    position: absolute;
+    top: 50%;
+    bottom: 23.33%;
+    left: 23.4%;
+
+    width: 1px;
+
+    background: rgba(60, 40, 15, 0.45);
+    box-shadow: 0 0 8px 1px rgba(60, 40, 15, 0.45);
+
+    pointer-events: none;
+}
+
+.veil {
+    position: absolute;
+    top: 50%;
+    bottom: 23.33%;
+    left: 23.4%;
+
+    width: 19.55%;
+
+    background: rgba(30, 20, 8, 0.13);
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    padding-bottom: 10px;
+
+    font:
+        italic 500 clamp(11px, 1.3vw, 15px) "Cormorant Garamond",
+        "Times New Roman",
+        serif;
+
+    color: rgba(60, 40, 15, 0.7);
+    letter-spacing: 0.08em;
+
+    pointer-events: none;
+}
