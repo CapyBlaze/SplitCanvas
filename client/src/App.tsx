@@ -3,6 +3,7 @@ import { useState } from "react";
 import Header from "./components/header/Header";
 import Toolbar from "./components/toolbar/Toolbar";
 import Canvas from "./components/canvas/Canvas";
+import Actions from "./components/actions/Actions";
 
 function App() {
     const [color, setColor] = useState("#1C1814");
@@ -12,6 +13,7 @@ function App() {
     return (
         <main className="application">
             <Header />
+            <Actions />
 
             <section className="workspace">
                 <Toolbar

@@ -33,6 +33,13 @@ export function registerSockets(io: AppServer) {
             socket.to(code).emit("stroke:new", safe);
         });
 
+        socket.on("stroke:undo", () => {
+            const last = [...room.strokes].reverse().find((s) => s.side === side);
+            if (!side || !last) return;
+            room.strokes = room.strokes.filter((s) => s.id !== last.id);
+            io.to(code).emit("strokes:reset", room.strokes);
+        });
+
         socket.on("disconnect", () => {
             room.sides.delete(socket.id);
             io.to(code).emit("users:count", room.sides.size);

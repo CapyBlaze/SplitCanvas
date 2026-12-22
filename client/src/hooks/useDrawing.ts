@@ -24,6 +24,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
 
     const isDrawing = useRef(false);
     const lastPoint = useRef<Point | null>(null);
+    const strokeId = useRef("");
     const [side, setSide] = useState<Side | null>(null);
     const [players, setPlayers] = useState(0);
 
@@ -150,12 +151,22 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         socket.on("side", setSide);
         socket.on("stroke:new", drawStroke);
         socket.on("users:count", setPlayers);
+
+        const redraw = (strokes: Stroke[]) => {
+            const canvas = canvasRef.current;
+            canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+            strokes.forEach(drawStroke);
+        };
+
+        socket.on("strokes:reset", redraw);
+
         socket.connect();
 
         return () => {
             socket.off("side", setSide);
             socket.off("stroke:new", drawStroke);
             socket.off("users:count", setPlayers);
+            socket.off("strokes:reset", redraw);
         };
     }, [drawStroke]);
 
@@ -164,7 +175,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
 
         const { tool, color, brushSize } = optionsRef.current;
         const stroke: Stroke = {
-            id: `${Date.now()}-${Math.random()}`,
+            id: strokeId.current,
             tool,
             color,
             size: brushSize / rect.width,
@@ -186,6 +197,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         const point = getPoint(event);
         if (point.x > rect.width / 2 !== (side === "right")) return;
 
+        strokeId.current = `${Date.now()}-${Math.random()}`;
         event.currentTarget.setPointerCapture(event.pointerId);
         isDrawing.current = true;
         lastPoint.current = point;

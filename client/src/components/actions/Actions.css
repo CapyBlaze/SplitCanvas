@@ -1,0 +1,42 @@
+.actions {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 3;
+
+    & button {
+        padding: 6px 14px;
+        background: #111815;
+        color: #e8dfc8;
+        border: 1px solid rgba(232, 223, 200, 0.35);
+        border-radius: 999px;
+        cursor: pointer;
+
+        &:hover {
+            background: #2b3831;
+        }
+    }
+}
+
+.gallery {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    overflow: auto;
+    background: rgba(10, 14, 12, 0.94);
+    color: #e8dfc8;
+
+    & img {
+        width: min(320px, 90vw);
+        height: fit-content;
+    }
+}

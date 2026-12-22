@@ -12,9 +12,11 @@ export interface Stroke {
 export interface ServerToClientEvents {
     "stroke:new": (stroke: Stroke) => void;
     "users:count": (count: number) => void;
+    "strokes:reset": (strokes: Stroke[]) => void;
     side: (side: Side | null) => void;
 }
 
 export interface ClientToServerEvents {
     "stroke:new": (stroke: Stroke) => void;
+    "stroke:undo": () => void;
 }
