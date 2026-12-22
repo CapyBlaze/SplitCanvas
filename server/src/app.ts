@@ -17,7 +17,7 @@ export function createApp() {
     });
 
     if (env.isProd) {
-        const clientDir = path.resolve(__dirname, "../../client/dist/client/browser");
+        const clientDir = path.resolve(__dirname, "../../client/dist");
         app.use(experss.static(clientDir));
         app.get("*", (_req, res) => {
             res.sendFile(path.join(clientDir, "index.html"));

@@ -1,9 +1,10 @@
 node_modules
 dist
 .angular
-.env
 *.log
 .DS_Store
 *.todo
 .vscode/
 todo.txt
+.env
+server/gallery.json
