@@ -3,7 +3,7 @@
     padding: 30px 16px 0;
     position: relative;
 
-    &h1 {
+    & h1 {
         margin: 0;
         font-weight: 500;
         font-size: clamp(22px, 3vw, 34px);
@@ -12,7 +12,7 @@
         padding-left: 0.3em;
     }
 
-    &p.sub {
+    & p.sub {
         margin: 8px 0 0;
         font-style: italic;
         color: var(--mute);

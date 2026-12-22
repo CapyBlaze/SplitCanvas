@@ -42,7 +42,12 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
 
         if (!context) return;
 
-        const previousImage = canvas.toDataURL();
+        const copy = document.createElement("canvas");
+        copy.width = canvas.width;
+        copy.height = canvas.height;
+
+        if (canvas.width && canvas.height) copy.getContext("2d")?.drawImage(canvas, 0, 0);
+
         const pixelRatio = window.devicePixelRatio || 1;
 
         canvas.width = Math.round(rect.width * pixelRatio);
@@ -50,14 +55,8 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
 
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-        if (previousImage.length > 0) {
-            const image = new Image();
-
-            image.onload = () => {
-                context.drawImage(image, 0, 0, rect.width, rect.height);
-            };
-
-            image.src = previousImage;
+        if (copy.width && copy.height) {
+            context.drawImage(copy, 0, 0, rect.width, rect.height);
         }
     }, []);
 

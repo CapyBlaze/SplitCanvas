@@ -4,6 +4,8 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 100;
+    max-height: calc(100svh - 16px);
+    overflow-y: auto;
 
     display: flex;
     flex-direction: column;
@@ -26,7 +28,7 @@
     align-items: center;
 }
 
-.total-button {
+.tool-button {
     width: 34px;
     height: 34px;
 
@@ -95,7 +97,7 @@
     font-size: 18px;
     line-height: 1;
 
-    &input {
+    & input {
         position: absolute;
         inset: 0;
         opacity: 0;
@@ -121,7 +123,7 @@
     padding: 0;
     border-radius: 50%;
 
-    &span {
+    & span {
         display: block;
         border-radius: 50%;
         background: var(--ink);
@@ -137,7 +139,7 @@
     opacity: 1;
 }
 
-@media (max-height: 550px) {
+@media (max-height: 700px) {
     .toolbar {
         padding-top: 8px;
         padding-bottom: 8px;

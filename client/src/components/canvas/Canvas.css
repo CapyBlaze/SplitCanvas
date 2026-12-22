@@ -1,14 +1,18 @@
 .canvas-container {
     position: relative;
-    width: var(--w);
-    max-width: 1000px;
+    flex-shrink: 0;
+    width: calc(min(var(--w), 100vw - 140px) * 1.75);
     aspect-ratio: 2880 / 1620;
-    margin: auto;
+    margin: 0;
 }
 
 .paper {
     position: absolute;
-    inset: 0;
+    left: 30.9%;
+    top: 24.4%;
+    width: 38%;
+    height: 51.7%;
+
     overflow: hidden;
     background: #efe7d3;
     box-shadow: inset 0 0 36px rgba(40, 25, 5, 0.5);
@@ -23,8 +27,6 @@
 
     background-color: #efe7d3;
     box-shadow: inset 0 0 36px rgba(40, 25, 5, 0.5);
-
-    clip-path: url(#cadreClip);
 
     cursor: crosshair;
     touch-action: none;
@@ -47,9 +49,9 @@
 
 .seam {
     position: absolute;
-    top: 50%;
-    bottom: 23.33%;
-    left: 23.4%;
+    top: 0;
+    bottom: 0;
+    left: 50%;
 
     width: 1px;
 
@@ -61,19 +63,15 @@
 
 .veil {
     position: absolute;
-    top: 50%;
-    bottom: 23.33%;
-    left: 23.4%;
-
-    width: 19.55%;
-
-    background: rgba(30, 20, 8, 0.13);
+    inset: 0 0 0 50%;
 
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    padding-bottom: 0 6px 10px;
+    text-align: center;
 
-    padding-bottom: 10px;
+    background: rgba(30, 20, 8, 0.13);
 
     font:
         italic 500 clamp(11px, 1.3vw, 15px) "Cormorant Garamond",
