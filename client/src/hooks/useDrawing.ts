@@ -1,5 +1,7 @@
+import type { Side, Stroke } from "@splitcanvas/shared";
 import type { PointerEvent } from "react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { socket } from "../services/socket";
 
 interface Point {
     x: number;
@@ -12,11 +14,17 @@ interface DrawingOptions {
     tool: "brush" | "eraser";
 }
 
+const random = (n: number) => {
+    const v = Math.sin(n * 12.9898) * 43758.5453;
+    return v - Math.floor(v);
+};
+
 export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     const isDrawing = useRef(false);
     const lastPoint = useRef<Point | null>(null);
+    const [side, setSide] = useState<Side | null>(null);
 
     const optionsRef = useRef({
         color,
@@ -88,80 +96,119 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         };
     };
 
-    const drawLine = (start: Point, end: Point) => {
+    const drawStroke = useCallback((stroke: Stroke) => {
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        const context = canvas?.getContext("2d");
+        if (!canvas || !context) return;
 
-        const context = canvas.getContext("2d");
-        if (!context) return;
+        const { width, height } = canvas.getBoundingClientRect();
+        const [start, end] = stroke.points.map((point) => ({
+            x: point.x * width,
+            y: point.y * height,
+        }));
+        const size = stroke.size * width;
 
-        const current = optionsRef.current;
+        const line = (dx: number, dy: number, lineWidth: number) => {
+            context.lineWidth = lineWidth;
+            context.beginPath();
+            context.moveTo(start.x + dx, start.y + dy);
+            context.lineTo(end.x + dx, end.y + dy);
+            context.stroke();
+        };
 
         context.save();
-        context.beginPath();
-        context.moveTo(start.x, start.y);
-        context.lineTo(end.x, end.y);
-
-        context.lineWidth = current.brushSize;
         context.lineCap = "round";
-        context.lineJoin = "round";
 
-        if (current.tool === "eraser") {
+        if (stroke.tool === "eraser") {
             context.globalCompositeOperation = "destination-out";
+            line(0, 0, size);
         } else {
-            context.globalCompositeOperation = "source-over";
-            context.strokeStyle = current.color;
+            context.strokeStyle = stroke.color;
+            const radius = size / 2;
+
+            for (let i = 0; i < Math.round(size * 2.5); i++) {
+                const angle = random(i + 1) * 2 * Math.PI;
+                const distance = Math.sqrt(random(i + 101)) * radius * 0.85;
+                context.globalAlpha = 0.15 + random(i + 201) * 0.5;
+
+                line(
+                    Math.cos(angle) * distance,
+                    Math.sin(angle) * distance,
+                    Math.max(0.7, radius * (0.1 + random(i + 301) * 0.25)),
+                );
+            }
         }
 
-        context.stroke();
         context.restore();
+    }, []);
+
+    useEffect(() => {
+        socket.on("side", setSide);
+        socket.on("stroke:new", drawStroke);
+        socket.connect();
+
+        return () => {
+            socket.off("side", setSide);
+            socket.off("stroke:new", drawStroke);
+        };
+    }, [drawStroke]);
+
+    const clampToMySide = (point: Point, rect: DOMRect): Point => {
+        const radius = optionsRef.current.brushSize / 2;
+        const min = side === "right" ? rect.width / 2 + radius : radius;
+        const max = side === "right" ? rect.width - radius : rect.width / 2 - radius;
+
+        return {
+            x: Math.max(min, Math.min(point.x, max)),
+            y: point.y,
+        };
+    };
+
+    const paint = (start: Point, end: Point, rect: DOMRect) => {
+        const { tool, color, brushSize } = optionsRef.current;
+        const stroke: Stroke = {
+            id: `${Date.now()}-${Math.random()}`,
+            tool,
+            color,
+            size: brushSize / rect.width,
+            points: [start, end].map((p) => ({
+                x: p.x / rect.width,
+                y: p.y / rect.height,
+            })),
+        };
+
+        drawStroke(stroke);
+        socket.emit("stroke:new", stroke);
     };
 
     const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-        if (event.button !== 0 && event.pointerType === "mouse") return;
+        if (!side || (event.button !== 0 && event.pointerType === "mouse")) return;
 
+        const rect = event.currentTarget.getBoundingClientRect();
         const point = getPoint(event);
-        const canvas = canvasRef.current;
-
-        if (!canvas) return;
-
-        const rect = canvas.getBoundingClientRect();
-        const radius = optionsRef.current.brushSize / 2;
-        const maxX = rect.width / 2 - radius;
-
-        if (point.x > maxX) return;
+        if (point.x > rect.width / 2 !== (side === "right")) return;
 
         event.currentTarget.setPointerCapture(event.pointerId);
-
         isDrawing.current = true;
         lastPoint.current = point;
 
-        drawLine(point, {
-            x: point.x + 0.1,
-            y: point.y + 0.1,
-        });
+        paint(
+            lastPoint.current,
+            {
+                x: lastPoint.current.x + 0.1,
+                y: point.y + 0.1,
+            },
+            rect,
+        );
     };
 
     const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
         if (!isDrawing.current || !lastPoint.current) return;
 
-        const canvas = canvasRef.current;
-
-        if (!canvas) return;
-
-        const rect = canvas.getBoundingClientRect();
-        const radius = optionsRef.current.brushSize / 2;
-        const maxX = rect.width / 2 - radius;
-
-        const point = getPoint(event);
-
-        const currentPoint = {
-            x: Math.max(0, Math.min(point.x, maxX)),
-            y: Math.max(0, Math.min(point.y, rect.height)),
-        };
-
-        drawLine(lastPoint.current, currentPoint);
-        lastPoint.current = currentPoint;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const point = clampToMySide(getPoint(event), rect);
+        paint(lastPoint.current, point, rect);
+        lastPoint.current = point;
     };
 
     const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -178,5 +225,6 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         handlePointerDown,
         handlePointerMove,
         handlePointerUp,
+        side,
     };
 }

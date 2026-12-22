@@ -82,4 +82,12 @@
     letter-spacing: 0.08em;
 
     pointer-events: none;
+
+    &.left {
+        inset: 0 50% 0 0;
+    }
+
+    &.full {
+        inset: 0;
+    }
 }

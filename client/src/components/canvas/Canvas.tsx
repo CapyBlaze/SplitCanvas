@@ -8,7 +8,7 @@ interface CanvasProps {
 }
 
 function Canvas({ color, brushSize, tool }: CanvasProps) {
-    const { canvasRef, handlePointerDown, handlePointerMove, handlePointerUp } = useDrawing({
+    const { canvasRef, handlePointerDown, handlePointerMove, handlePointerUp, side } = useDrawing({
         color,
         brushSize,
         tool,
@@ -28,7 +28,9 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
 
                 <div className="seam" />
 
-                <div className="veil">Réservé à l'autre artiste</div>
+                <div className={`veil ${side === "right" ? "left" : side ? "" : "full"}`}>
+                    {side ? "Réservé à l'autre artiste" : "En attente d'un autre artiste"}
+                </div>
             </div>
 
             <img className="frame" src="/frame0.png" alt="Cadre du tableau" />
