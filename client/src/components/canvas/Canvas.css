@@ -100,3 +100,89 @@
         align-items: center;
     }
 }
+
+.canvas-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: inherit;
+    overflow: hidden;
+
+    &.panning {
+        cursor: grabbing;
+    }
+}
+
+.canvas-container {
+    transform-origin: center center;
+    transition: transform 0.12s ease-out;
+    will-change: transform;
+}
+
+.canvas-viewport.panning .canvas-container {
+    transition: none;
+}
+
+.zoom-controls {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+
+    background: #111815;
+    border: 1px solid rgba(232, 223, 200, 0.35);
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+
+    & button {
+        background: transparent;
+        color: #e8dfc8;
+        border: 0;
+        border-radius: 999px;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 8px;
+
+        display: grid;
+        place-items: center;
+
+        font:
+            500 16px "Cormorant Garamond",
+            Georgia,
+            serif;
+        cursor: pointer;
+        transition:
+            background 0.2s,
+            opacity 0.2s;
+
+        &:hover:not(:disabled) {
+            background: #2b3831;
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+    }
+
+    & .zoom-level {
+        min-width: 48px;
+        font-size: 14px;
+        font-style: italic;
+        letter-spacing: 0.04em;
+    }
+}
+
+@media (max-width: 600px) {
+    .zoom-controls {
+        bottom: 60px;
+        right: 12px;
+    }
+}
