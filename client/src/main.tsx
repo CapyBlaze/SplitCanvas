@@ -3,13 +3,12 @@ import { createRoot } from "react-dom/client";
 
 import App from "./App";
 import "./styles.css";
+import Admin from "./components/admin/admin";
 
 const rootElement = document.getElementById("root");
 
 if (!rootElement) throw new Error("Root element not found");
 
 createRoot(rootElement).render(
-    <StrictMode>
-        <App />
-    </StrictMode>,
+    <StrictMode>{window.location.pathname === "/admin" ? <Admin /> : <App />}</StrictMode>,
 );
