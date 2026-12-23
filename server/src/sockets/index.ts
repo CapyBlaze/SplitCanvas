@@ -5,16 +5,39 @@ import { publicArtworks, saveArtwork } from "./gallery.js";
 
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
-const rooms = new Map<string, { sides: Map<string, Side>; strokes: Stroke[] }>();
+interface Room {
+    sides: Map<string, Side>;
+    strokes: Stroke[];
+    createdAt: number;
+    lastActivity: number;
+}
+
+const rooms = new Map<string, Room>();
+let server: AppServer | undefined;
 
 export const adminRooms = () =>
     [...rooms].map(([code, room]) => ({
-        code: code.slice(0, 8),
+        code,
         players: room.sides.size,
+        spectators: Math.max(
+            0,
+            (server?.sockets.adapter.rooms.get(code)?.size ?? 0) - room.sides.size,
+        ),
+        createdAt: room.createdAt,
+        lastActivity: room.lastActivity,
         strokes: room.strokes,
     }));
 
+export function clearRoom(code: string) {
+    const room = rooms.get(code);
+    if (!room) return;
+    room.strokes = [];
+    server?.to(code).emit("strokes:reset", []);
+}
+
 export function registerSockets(io: AppServer) {
+    server = io;
+
     io.on("connection", (socket) => {
         const code = String(socket.handshake.auth.room ?? "");
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(code)) {
@@ -22,7 +45,12 @@ export function registerSockets(io: AppServer) {
             return;
         }
 
-        const room = rooms.get(code) ?? { sides: new Map<string, Side>(), strokes: [] };
+        const room = rooms.get(code) ?? {
+            sides: new Map<string, Side>(),
+            strokes: [],
+            createdAt: Date.now(),
+            lastActivity: Date.now(),
+        };
         rooms.set(code, room);
         socket.join(code);
 
@@ -38,6 +66,7 @@ export function registerSockets(io: AppServer) {
             if (!side) return;
             const safe = { ...stroke, side };
             room.strokes.push(safe);
+            room.lastActivity = Date.now();
             socket.to(code).emit("stroke:new", safe);
         });
 

@@ -3,8 +3,9 @@ import cors from "cors";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { env } from "./config/env.js";
-import { listArtworks } from "./sockets/gallery.js";
-import { adminRooms } from "./sockets/index.js";
+import { deleteArtwork, listArtworks } from "./sockets/gallery.js";
+import { adminRooms, clearRoom } from "./sockets/index.js";
+import { uptime } from "node:process";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,14 +19,29 @@ export function createApp() {
         res.json({ status: "ok", app: "SplitCanvas" });
     });
 
-    app.get("/api/admin", (req, res) => {
+    app.use("/api/admin", (req, res, next) => {
         const token = process.env.ADMIN_TOKEN;
-        if (!token || req.get("authorization") !== `Bearer ${token}`) {
-            res.sendStatus(401);
-            return;
-        }
+        if (token && req.get("authorization") === `Bearer ${token}`) next();
+        else res.sendStatus(401);
+    });
 
-        res.json({ rooms: adminRooms(), gallery: listArtworks() });
+    app.get("/api/admin", (_req, res) => {
+        res.json({
+            uptime: process.uptime(),
+            memory: process.memoryUsage().rss,
+            rooms: adminRooms(),
+            gallery: listArtworks(),
+        });
+    });
+
+    app.post("/api/admin/rooms/:code/clear", (req, res) => {
+        clearRoom(req.params.code);
+        res.sendStatus(204);
+    });
+
+    app.delete("/api/admin/gallery/:code", (req, res) => {
+        deleteArtwork(req.params.code);
+        res.sendStatus(204);
     });
 
     if (env.isProd) {

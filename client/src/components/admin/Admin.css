@@ -2,23 +2,157 @@
     position: fixed;
     inset: 0;
     overflow: auto;
-    padding: 20px;
+    padding: 24px max(24px, calc(50% - 550px));
+    background: #121916;
     color: #e8dfc8;
+    font:
+        14px system-ui,
+        sans-serif;
+    text-align: left;
 
-    & section {
+    & header,
+    & .title {
         display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    & h1 {
+        margin: 0;
+        font-size: 20px;
+    }
+
+    & h2 {
+        margin: 28px 0 10px;
+        font-size: 16px;
+    }
+
+    & .status {
+        color: #8fbf7f;
+
+        &::before {
+            content: "● ";
+        }
+
+        &.down {
+            color: #e0705a;
+        }
+    }
+
+    & .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+
+        & div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 14px;
+        }
+
+        & strong {
+            font-size: 22px;
+        }
+    }
+
+    & .stats div,
+    & .scroll,
+    & figure {
+        background: #1b2420;
+        border: 1px solid #2c3833;
+        border-radius: 10px;
+    }
+
+    & small,
+    & th {
+        color: #8f9c95;
+        font-weight: 500;
+    }
+
+    & .scroll {
+        overflow-x: auto;
+    }
+
+    & table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    & th,
+    & td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #2c3833;
+        text-align: left;
+
+        & canvas {
+            display: block;
+            width: 96px;
+            background: #efe7d3;
+            border-radius: 4px;
+        }
+    }
+
+    & .empty {
+        text-align: center;
+        color: #8f9c95;
+    }
+
+    & .badge {
+        padding: 3px 9px;
+        border-radius: 99px;
+        background: #2c3833;
+
+        &.p1 {
+            background: #5a4a1e;
+        }
+
+        &.p2 {
+            background: #2f5233;
+        }
+    }
+
+    & button {
+        margin-right: 6px;
+        padding: 4px 10px;
+        background: transparent;
+        color: inherit;
+        border: 1px solid #3d4a44;
+        border-radius: 6px;
+        cursor: pointer;
+
+        &:hover {
+            background: #2c3833;
+        }
+
+        &.danger {
+            color: #e0705a;
+        }
+    }
+
+    & .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
     }
 
     & figure {
         margin: 0;
+        padding: 8px;
     }
 
-    & canvas,
-    img {
-        width: 260px;
-        background: #efe7d3;
-        border-radius: 4px;
+    & img {
+        width: 100%;
+        height: 120px;
+        object-fit: contain;
+    }
+
+    & figcaption {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
     }
 }

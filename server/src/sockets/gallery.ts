@@ -34,4 +34,8 @@ export function saveArtwork(room: string, image: unknown) {
     return name;
 }
 
+export function deleteArtwork(room: string) {
+    if (gallery.delete(room)) writeFileSync(FILE, JSON.stringify(listArtworks()));
+}
+
 export const publicArtworks = () => listArtworks().map((art, i) => ({ ...art, room: String(i) }));

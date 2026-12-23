@@ -16,6 +16,22 @@ export interface Stroke {
     side: Side;
 }
 
+export interface AdminRoom {
+    code: string;
+    players: number;
+    spectators: number;
+    createdAt: number;
+    lastActivity: number;
+    strokes: Stroke[];
+}
+
+export interface AdminData {
+    uptime: number;
+    memory: number;
+    rooms: AdminRoom[];
+    gallery: Artwork[];
+}
+
 export interface ServerToClientEvents {
     "stroke:new": (stroke: Stroke) => void;
     "users:count": (count: number) => void;
