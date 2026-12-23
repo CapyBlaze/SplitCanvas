@@ -1,5 +1,6 @@
 import type { AdminData, Stroke } from "@splitcanvas/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./Admin.css";
 
 function Preview({ strokes }: { strokes: Stroke[] }) {
     const ref = useRef<HTMLCanvasElement>(null);

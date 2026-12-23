@@ -35,6 +35,14 @@ export function clearRoom(code: string) {
     server?.to(code).emit("strokes:reset", []);
 }
 
+const isStroke = (stroke: Stroke) =>
+    Array.isArray(stroke.points) &&
+    stroke.points.length === 2 &&
+    stroke.points.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)) &&
+    Number.isFinite(stroke.size) &&
+    stroke.size > 0 &&
+    stroke.size < 0.5;
+
 export function registerSockets(io: AppServer) {
     server = io;
 
@@ -60,10 +68,10 @@ export function registerSockets(io: AppServer) {
 
         socket.emit("side", side);
         io.to(code).emit("users:count", room.sides.size);
-        room.strokes.forEach((stroke) => socket.emit("stroke:new", stroke));
+        socket.emit("strokes:reset", room.strokes);
 
         socket.on("stroke:new", (stroke) => {
-            if (!side) return;
+            if (!side || !isStroke(stroke)) return;
             const safe = { ...stroke, side };
             room.strokes.push(safe);
             room.lastActivity = Date.now();
@@ -78,15 +86,19 @@ export function registerSockets(io: AppServer) {
         });
 
         socket.on("gallery:save", (image, done) => {
+            if (typeof done !== "function") return;
             done(side ? saveArtwork(code, image) : null);
         });
 
         socket.on("gallery:list", (done) => {
-            done(publicArtworks());
+            if (typeof done === "function") done(publicArtworks());
         });
 
         socket.on("disconnect", () => {
             room.sides.delete(socket.id);
+            if (!io.sockets.adapter.rooms.has(code) && room.strokes.length === 0)
+                rooms.delete(code);
+
             io.to(code).emit("users:count", room.sides.size);
         });
     });
