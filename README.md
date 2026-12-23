@@ -1,6 +1,6 @@
 # Split Canvas
 
-A real-time cooperative drawing game in which two artists share a single canvas, each working on their own half to create a piece of art together
+A collaborative drawing website where two artists share the same canvas, each painting their own half to create a framed work of art
 
 ## Test the website
 
