@@ -43,6 +43,3 @@ export async function composeArtwork(width: number) {
 
     return out;
 }
-
-// client/src/components/canvas/Canvas.css
-// client/src/components/frame-picker/FramePicker.css

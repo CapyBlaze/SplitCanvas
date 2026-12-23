@@ -4,11 +4,19 @@ import Header from "./components/header/Header";
 import Toolbar, { BRUSH_SIZES, COLORS } from "./components/toolbar/Toolbar";
 import Canvas from "./components/canvas/Canvas";
 import Actions from "./components/actions/Actions";
+import { useFrame } from "./hooks/useFrame";
 
 function App() {
     const [color, setColor] = useState("#1C1814");
     const [brushSize, setBrushSize] = useState(8);
     const [tool, setTool] = useState<"brush" | "eraser">("brush");
+    const [side, setSide] = useState<"left" | "right" | null>(null);
+    const [players, setPlayers] = useState(0);
+
+    const { frameId, changeFrame } = useFrame();
+
+    const isWaiting = players < 2;
+    const hideTools = !side || isWaiting;
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -25,8 +33,9 @@ function App() {
             }
 
             const digit = /^(?:Digit|Numpad)([1-7])$/.exec(e.code);
-            if (digit) {
-                setColor(COLORS[Number(digit[1]) - 1]);
+            const picked = digit && COLORS[Number(digit[1]) - 1];
+            if (picked) {
+                setColor(picked);
                 setTool("brush");
             }
 
@@ -52,19 +61,29 @@ function App() {
     return (
         <main className="application">
             <Header />
-            <Actions />
+            <Actions canDownload={!isWaiting} canExhibit={!hideTools} />
 
             <section className="workspace">
                 <Toolbar
                     color={color}
                     brushSize={brushSize}
                     tool={tool}
+                    hidden={hideTools}
                     onColorChange={setColor}
                     onBrushSizeChange={setBrushSize}
                     onToolChange={setTool}
+                    frameId={frameId}
+                    onFrameChange={changeFrame}
                 />
 
-                <Canvas color={color} brushSize={brushSize} tool={tool} />
+                <Canvas
+                    color={color}
+                    brushSize={brushSize}
+                    tool={tool}
+                    onSideChange={setSide}
+                    onPlayersChange={setPlayers}
+                    frameId={frameId}
+                />
             </section>
         </main>
     );

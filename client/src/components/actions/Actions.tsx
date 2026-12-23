@@ -4,7 +4,12 @@ import { composeArtwork } from "../../services/artwork";
 import "./Actions.css";
 import type { Artwork } from "@splitcanvas/shared";
 
-export default function Actions() {
+interface ActionsProps {
+    canDownload: boolean;
+    canExhibit: boolean;
+}
+
+export default function Actions({ canDownload, canExhibit }: ActionsProps) {
     const [gallery, setGallery] = useState<Artwork[] | null>(null);
     const [toast, setToast] = useState("");
 
@@ -40,8 +45,6 @@ export default function Actions() {
         link.href = (await composeArtwork(1600)).toDataURL("image/png");
         link.download = "splitcanvas.png";
         link.click();
-
-        await publish();
     };
 
     return (
@@ -53,8 +56,8 @@ export default function Actions() {
             )}
 
             <div className="actions">
-                <button onClick={download}>Download</button>
-                <button onClick={publish}>Exhibit</button>
+                {canDownload && <button onClick={download}>Download</button>}
+                {canExhibit && <button onClick={publish}>Exhibit</button>}
                 <button onClick={() => socket.emit("gallery:list", setGallery)}>Gallery</button>
             </div>
 

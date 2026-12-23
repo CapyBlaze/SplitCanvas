@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./FramePicker.css";
 import { FRAMES } from "../../frames";
 import type { FrameId } from "@splitcanvas/shared";
+import { createPortal } from "react-dom";
 
 interface FramePickerProps {
     value: FrameId;
@@ -26,33 +27,40 @@ function FramePicker({ value, disabled, onChange }: FramePickerProps) {
         };
     }, [open]);
 
-    if (disabled) return null;
-
     return (
-        <div className="frame-picker">
-            <button className="frame-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-                Frame
+        <>
+            <button
+                className="tool-button"
+                onClick={() => setOpen(!open)}
+                aria-label="Frame picker"
+                aria-expanded={open}
+                title="Frame"
+            >
+                ▣
             </button>
 
-            {open && (
-                <div className="frame-menu">
-                    {(Object.keys(FRAMES) as FrameId[]).map((id) => (
-                        <button
-                            key={id}
-                            className={id === value ? "active" : ""}
-                            aria-pressed={id === value}
-                            onClick={() => {
-                                onChange(id);
-                                setOpen(false);
-                            }}
-                        >
-                            <img src={FRAMES[id].src} alt="" />
-                            {FRAMES[id].label}
-                        </button>
-                    ))}
-                </div>
-            )}
-        </div>
+            {open &&
+                !disabled &&
+                createPortal(
+                    <div className="frame-menu">
+                        {(Object.keys(FRAMES) as FrameId[]).map((id) => (
+                            <button
+                                key={id}
+                                className={id === value ? "active" : ""}
+                                aria-pressed={id === value}
+                                onClick={() => {
+                                    onChange(id);
+                                    setOpen(false);
+                                }}
+                            >
+                                <img src={FRAMES[id].src} alt="" />
+                                {FRAMES[id].label}
+                            </button>
+                        ))}
+                    </div>,
+                    document.body,
+                )}
+        </>
     );
 }
 

@@ -98,7 +98,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
             context.strokeStyle = stroke.color;
             const radius = size / 2;
 
-            for (let i = 0; i < Math.round(size * 2.5); i++) {
+            for (let i = 0; i < Math.max(12, Math.round(size * 2.5)); i++) {
                 const angle = random(i + 1) * 2 * Math.PI;
                 const distance = Math.sqrt(random(i + 101)) * radius * 0.85;
                 context.globalAlpha = 0.15 + random(i + 201) * 0.5;
@@ -160,6 +160,11 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
     const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
         if (!side || players < 2 || (event.button !== 0 && event.pointerType === "mouse")) return;
 
+        if (!event.isPrimary) {
+            isDrawing.current = false;
+            return;
+        }
+
         const rect = event.currentTarget.getBoundingClientRect();
         const point = getPoint(event);
         if (point.x > rect.width / 2 !== (side === "right")) return;
@@ -181,6 +186,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
 
     const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
         if (!isDrawing.current || !lastPoint.current) return;
+        if (!event.isPrimary || !isDrawing.current || !lastPoint.current) return;
 
         const rect = event.currentTarget.getBoundingClientRect();
         const point = getPoint(event);

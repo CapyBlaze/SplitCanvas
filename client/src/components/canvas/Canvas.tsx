@@ -1,35 +1,25 @@
-import { useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import type { FrameId, Side } from "@splitcanvas/shared";
+import { useEffect } from "react";
 import { canvasStyle, FRAMES, windowStyle } from "../../frames";
 import { useDrawing } from "../../hooks/useDrawing";
-import { useFrame } from "../../hooks/useFrame";
-import FramePicker from "../frame-picker/FramePicker";
+import { MAX_ZOOM, MIN_ZOOM, useZoom, ZOOM_STEP } from "../../hooks/useZoom";
 import "./Canvas.css";
 
 interface CanvasProps {
     color: string;
     brushSize: number;
     tool: "brush" | "eraser";
+    frameId: FrameId;
+    onSideChange: (side: Side | null) => void;
+    onPlayersChange: (players: number) => void;
 }
 
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 4;
-const ZOOM_STEP = 0.25;
-
-function Canvas({ color, brushSize, tool }: CanvasProps) {
+function Canvas({ color, brushSize, tool, frameId, onSideChange, onPlayersChange }: CanvasProps) {
     const { canvasRef, handlePointerDown, handlePointerMove, handlePointerUp, side, players } =
-        useDrawing({
-            color,
-            brushSize,
-            tool,
-        });
-
-    const { frameId, changeFrame } = useFrame();
+        useDrawing({ color, brushSize, tool });
+    const { viewportRef, contentRef, zoom, x, y, isPanning, zoomBy, reset, panHandlers } =
+        useZoom();
     const frame = FRAMES[frameId];
-
-    const [zoom, setZoom] = useState(1);
-    const [pan, setPan] = useState({ x: 0, y: 0 });
-    const [isPanning, setIsPanning] = useState(false);
-    const panStart = useRef({ x: 0, y: 0 });
 
     const blocked = !side || players < 2;
     const message =
@@ -38,72 +28,32 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
             : !side
               ? "This artwork already has its artists"
               : players < 2
-                ? "Waiting for another artist..."
+                ? "Waiting for another artist \n click Invite to share the link"
                 : "Your partner's side";
 
-    const updateZoom = (nextZoom: Number) => {
-        const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextZoom.toFixed(2))));
-        setZoom(clamped);
-        if (clamped === 1) {
-            setPan({ x: 0, y: 0 });
-        }
-    };
+    useEffect(() => {
+        if (players < 2) reset();
+    }, [players, reset]);
 
-    const resetView = () => {
-        setZoom(1);
-        setPan({ x: 0, y: 0 });
-    };
+    useEffect(() => {
+        onSideChange(side);
+    }, [side, onSideChange]);
 
-    const handleWheel = (e: WheelEvent<HTMLDivElement>) => {
-        if (e.ctrlKey || e.metaKey) {
-            e.preventDefault();
-            const delta = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
-            updateZoom(zoom + delta);
-        }
-    };
-
-    const handleViewportPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-        if (zoom > 1 && (e.button === 1 || e.button === 2)) {
-            e.preventDefault();
-            setIsPanning(true);
-            panStart.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
-            e.currentTarget.setPointerCapture(e.pointerId);
-        }
-    };
-
-    const handleViewportPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-        if (!isPanning) return;
-
-        setPan({
-            x: e.clientX - panStart.current.x,
-            y: e.clientY - panStart.current.y,
-        });
-    };
-
-    const handleViewportPointerUp = (e: PointerEvent<HTMLDivElement>) => {
-        if (isPanning) {
-            setIsPanning(false);
-            e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-    };
+    useEffect(() => {
+        onPlayersChange(players);
+    }, [players, onPlayersChange]);
 
     return (
         <div
+            ref={viewportRef}
             className={`canvas-viewport ${isPanning ? "panning" : ""}`}
-            onWheel={handleWheel}
-            onPointerDown={handleViewportPointerDown}
-            onPointerMove={handleViewportPointerMove}
-            onPointerUp={handleViewportPointerUp}
-            onPointerCancel={handleViewportPointerUp}
-            onContextMenu={(e) => {
-                if (zoom > 1) e.preventDefault();
-            }}
+            onContextMenu={(e) => e.preventDefault()}
+            {...panHandlers}
         >
             <section
+                ref={contentRef}
                 className="canvas-container"
-                style={{
-                    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                }}
+                style={{ transform: `translate(${x}px, ${y}px) scale(${zoom})` }}
             >
                 <div
                     className={`paper ${frame.shape}`}
@@ -111,7 +61,10 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
                     data-frame={frameId}
                 >
                     <canvas
-                        style={canvasStyle(frame)}
+                        style={{
+                            ...canvasStyle(frame),
+                            cursor: blocked ? "default" : "crosshair",
+                        }}
                         ref={canvasRef}
                         id="drawingCanvas"
                         onPointerDown={handlePointerDown}
@@ -131,36 +84,36 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
                 </div>
 
                 <img className="frame" src={frame.src} alt="Picture frame" />
-
-                <FramePicker value={frameId} disabled={!side} onChange={changeFrame} />
             </section>
 
-            <div className="zoom-controls" aria-label="Zoom controls">
-                <button
-                    onClick={() => updateZoom(zoom - ZOOM_STEP)}
-                    disabled={zoom <= MIN_ZOOM}
-                    aria-label="Zoom out"
-                    title="Zoom out"
-                >
-                    -
-                </button>
-                <button
-                    className="zoom-level"
-                    onClick={resetView}
-                    aria-label="Reset zoom"
-                    title="Reset zoom (100%)"
-                >
-                    {Math.round(zoom * 100)}%
-                </button>
-                <button
-                    onClick={() => updateZoom(zoom + ZOOM_STEP)}
-                    disabled={zoom >= MAX_ZOOM}
-                    aria-label="Zoom in"
-                    title="Zoom in"
-                >
-                    +
-                </button>
-            </div>
+            {players >= 2 && (
+                <div className="zoom-controls" aria-label="Zoom controls">
+                    <button
+                        onClick={() => zoomBy(-ZOOM_STEP)}
+                        disabled={zoom <= MIN_ZOOM}
+                        aria-label="Zoom out"
+                        title="Zoom out (-)"
+                    >
+                        -
+                    </button>
+                    <button
+                        className="zoom-level"
+                        onClick={reset}
+                        aria-label="Reset zoom"
+                        title="Reset zoom (0)"
+                    >
+                        {Math.round(zoom * 100)}%
+                    </button>
+                    <button
+                        onClick={() => zoomBy(ZOOM_STEP)}
+                        disabled={zoom >= MAX_ZOOM}
+                        aria-label="Zoom in"
+                        title="Zoom in (+)"
+                    >
+                        +
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

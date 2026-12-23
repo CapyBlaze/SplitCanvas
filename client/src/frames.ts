@@ -23,7 +23,7 @@ export const IMAGE = {
 export const CANVAS = {
     width: 600,
     height: 459,
-    scale: 2,
+    scale: 4,
 };
 
 export const FRAMES: Record<FrameId, Frame> = {
