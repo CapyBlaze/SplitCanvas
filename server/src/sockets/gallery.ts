@@ -13,12 +13,12 @@ try {
 
 const pick = (words: string[]) => words[Math.floor(Math.random() * words.length)];
 const randomName = () =>
-    `${pick(["Le Rêve", "Le Secret", "La Danse", "Le Voyage", "La Nuit"])} ${pick([
-        "du Héron",
-        "des Deux Lunes",
-        "de Velours",
-        "du Renard",
-        "des Marées",
+    `${pick(["The Dream", "The Secret", "The Dance", "The Journey", "The Night"])} ${pick([
+        "of the Heron",
+        "of Two Moons",
+        "of Velvet",
+        "of the Fox",
+        "of the Tides",
     ])}`;
 
 export const listArtworks = () => [...gallery.values()].sort((a, b) => b.updatedAt - a.updatedAt);
