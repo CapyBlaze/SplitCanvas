@@ -1,0 +1,72 @@
+.frame-picker {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 110;
+
+    & button {
+        color: #e8dfc8;
+        border: 1px solid rgba(232, 223, 200, 0.35);
+        cursor: pointer;
+    }
+}
+
+.frame-toggle {
+    padding: 6px 14px;
+    background: transparent;
+    border-radius: 999px;
+    font-style: italic;
+
+    &:hover {
+        background: rgba(232, 223, 200, 0.12);
+    }
+}
+
+.frame-menu {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px;
+
+    background: rgba(12, 17, 14, 0.96);
+    border: 1px solid rgba(232, 223, 201, 0.18);
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+    & button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 96px;
+        padding: 6px;
+
+        background: none;
+        border-radius: 6px;
+
+        &.active {
+            border-color: #d9a441;
+        }
+
+        &:hover {
+            background: rgba(232, 223, 200, 0.12);
+        }
+    }
+
+    & img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+    }
+}
+
+@media (max-width: 600px) {
+    .frame-picker {
+        left: 8px;
+    }
+
+    .frame-toggle {
+        padding: 4px 9px;
+        font-size: 14px;
+    }
+}

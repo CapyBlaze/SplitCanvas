@@ -1,5 +1,10 @@
 import type { Server } from "socket.io";
-import type { ClientToServerEvents, ServerToClientEvents, Stroke } from "@splitcanvas/shared";
+import type {
+    ClientToServerEvents,
+    FrameId,
+    ServerToClientEvents,
+    Stroke,
+} from "@splitcanvas/shared";
 import type { Side } from "@splitcanvas/shared";
 import { publicArtworks, saveArtwork } from "./gallery.js";
 
@@ -8,9 +13,12 @@ export type AppServer = Server<ClientToServerEvents, ServerToClientEvents>;
 interface Room {
     sides: Map<string, Side>;
     strokes: Stroke[];
+    frame: FrameId;
     createdAt: number;
     lastActivity: number;
 }
+
+const FRAMES: FrameId[] = ["classic", "oval", "baroque"];
 
 const rooms = new Map<string, Room>();
 let server: AppServer | undefined;
@@ -56,6 +64,7 @@ export function registerSockets(io: AppServer) {
         const room = rooms.get(code) ?? {
             sides: new Map<string, Side>(),
             strokes: [],
+            frame: "classic" as FrameId,
             createdAt: Date.now(),
             lastActivity: Date.now(),
         };
@@ -69,6 +78,7 @@ export function registerSockets(io: AppServer) {
         socket.emit("side", side);
         io.to(code).emit("users:count", room.sides.size);
         socket.emit("strokes:reset", room.strokes);
+        socket.emit("frame", room.frame);
 
         socket.on("stroke:new", (stroke) => {
             if (!side || !isStroke(stroke)) return;
@@ -83,6 +93,12 @@ export function registerSockets(io: AppServer) {
             if (!side || !last) return;
             room.strokes = room.strokes.filter((s) => s.id !== last.id);
             io.to(code).emit("strokes:reset", room.strokes);
+        });
+
+        socket.on("frame:change", (frame) => {
+            if (!side || !FRAMES.includes(frame)) return;
+            room.frame = frame;
+            io.to(code).emit("frame", frame);
         });
 
         socket.on("gallery:save", (image, done) => {

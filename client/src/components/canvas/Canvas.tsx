@@ -1,4 +1,7 @@
+import { canvasStyle, FRAMES, windowStyle } from "../../frames";
 import { useDrawing } from "../../hooks/useDrawing";
+import { useFrame } from "../../hooks/useFrame";
+import FramePicker from "../frame-picker/FramePicker";
 import "./Canvas.css";
 
 interface CanvasProps {
@@ -15,6 +18,9 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
             tool,
         });
 
+    const { frameId, changeFrame } = useFrame();
+    const frame = FRAMES[frameId];
+
     const blocked = !side || players < 2;
     const message =
         players === 0
@@ -27,8 +33,9 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
 
     return (
         <section className="canvas-container">
-            <div className="paper">
+            <div className={`paper ${frame.shape}`} style={windowStyle(frame)} data-frame={frameId}>
                 <canvas
+                    style={canvasStyle(frame)}
                     ref={canvasRef}
                     id="drawingCanvas"
                     onPointerDown={handlePointerDown}
@@ -37,7 +44,9 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
                     onPointerCancel={handlePointerUp}
                 />
 
+                <div className="shade" />
                 {!blocked && <div className="seam" />}
+
                 <div
                     className={`veil ${blocked ? "full" : side === "right" ? "left" : ""} ${players < 2 ? "center" : ""}`}
                 >
@@ -45,7 +54,9 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
                 </div>
             </div>
 
-            <img className="frame" src="/frame0.png" alt="Picture frame" />
+            <img className="frame" src={frame.src} alt="Picture frame" />
+
+            <FramePicker value={frameId} disabled={!side} onChange={changeFrame} />
         </section>
     );
 }

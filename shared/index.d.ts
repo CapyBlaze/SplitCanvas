@@ -1,4 +1,5 @@
 export type Side = "left" | "right";
+export type FrameId = "classic" | "oval" | "baroque";
 
 export interface Artwork {
     room: string;
@@ -37,6 +38,7 @@ export interface ServerToClientEvents {
     "users:count": (count: number) => void;
     "strokes:reset": (strokes: Stroke[]) => void;
     side: (side: Side | null) => void;
+    frame: (frame: FrameId) => void;
 }
 
 export interface ClientToServerEvents {
@@ -44,4 +46,5 @@ export interface ClientToServerEvents {
     "stroke:undo": () => void;
     "gallery:save": (image: string, done: (name: string | null) => void) => void;
     "gallery:list": (done: (list: Artwork[]) => void) => void;
+    "frame:change": (frame: FrameId) => void;
 }

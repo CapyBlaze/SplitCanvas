@@ -2,6 +2,7 @@ import type { Side, Stroke } from "@splitcanvas/shared";
 import type { PointerEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { socket } from "../services/socket";
+import { CANVAS } from "../frames";
 
 interface Point {
     x: number;
@@ -42,48 +43,14 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         };
     }, [color, brushSize, tool]);
 
-    const resizeCanvas = useCallback(() => {
+    useEffect(() => {
         const canvas = canvasRef.current;
-
         if (!canvas) return;
 
-        const rect = canvas.getBoundingClientRect();
-        const context = canvas.getContext("2d");
-
-        if (!context) return;
-
-        const copy = document.createElement("canvas");
-        copy.width = canvas.width;
-        copy.height = canvas.height;
-
-        if (canvas.width && canvas.height) copy.getContext("2d")?.drawImage(canvas, 0, 0);
-
-        const pixelRatio = window.devicePixelRatio || 1;
-
-        canvas.width = Math.round(rect.width * pixelRatio);
-        canvas.height = Math.round(rect.height * pixelRatio);
-
-        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-        if (copy.width && copy.height) {
-            context.drawImage(copy, 0, 0, rect.width, rect.height);
-        }
+        canvas.width = CANVAS.width * CANVAS.scale;
+        canvas.height = CANVAS.height * CANVAS.scale;
+        canvas.getContext("2d")?.setTransform(CANVAS.scale, 0, 0, CANVAS.scale, 0, 0);
     }, []);
-
-    useEffect(() => {
-        resizeCanvas();
-
-        const observer = new ResizeObserver(resizeCanvas);
-        const canvas = canvasRef.current;
-
-        if (canvas) {
-            observer.observe(canvas);
-        }
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [resizeCanvas]);
 
     const getPoint = (event: PointerEvent<HTMLCanvasElement>): Point => {
         const canvas = canvasRef.current;
@@ -103,7 +70,7 @@ export function useDrawing({ color, brushSize, tool }: DrawingOptions) {
         const context = canvas?.getContext("2d");
         if (!canvas || !context) return;
 
-        const { width, height } = canvas.getBoundingClientRect();
+        const { width, height } = CANVAS;
         const [start, end] = stroke.points.map((point) => ({
             x: point.x * width,
             y: point.y * height,
