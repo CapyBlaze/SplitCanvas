@@ -61,9 +61,14 @@ export default function Admin() {
     const refresh = useCallback(async () => {
         try {
             const res = await call("");
-            if (!res.ok) {
+            if (res.status === 401) {
                 sessionStorage.removeItem("adminToken");
-                setError("Invalid token");
+                window.location.replace("/");
+                return;
+            }
+
+            if (!res.ok) {
+                setError(`Server error (${res.status})`);
                 return;
             }
 
@@ -102,6 +107,8 @@ export default function Admin() {
         ["Online since", data ? ago(Date.now() - data.uptime * 1000) : "-"],
         ["Memory", data ? `${Math.round(data.memory / 1048576)} MB` : "-"],
     ];
+
+    if (!data && !error) return null;
 
     return (
         <main className="admin">
