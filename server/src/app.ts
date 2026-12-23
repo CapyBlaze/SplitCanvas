@@ -3,6 +3,8 @@ import cors from "cors";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { env } from "./config/env.js";
+import { listArtworks } from "./sockets/gallery.js";
+import { adminRooms } from "./sockets/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +16,16 @@ export function createApp() {
 
     app.get("/api/health", (_req, res) => {
         res.json({ status: "ok", app: "SplitCanvas" });
+    });
+
+    app.get("/api/admin", (req, res) => {
+        const token = process.env.ADMIN_TOKEN;
+        if (!token || req.get("authorization") !== `Bearer ${token}`) {
+            res.sendStatus(401);
+            return;
+        }
+
+        res.json({ rooms: adminRooms(), gallery: listArtworks() });
     });
 
     if (env.isProd) {

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>SplitCanvas Admin</title>
+
+        <style>
+            body {
+                background: #17201c;
+                color: #e8dfc8;
+                font-family: sans-serif;
+                padding: 20px;
+            }
+
+            section {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            figure {
+                margin: 0;
+            }
+
+            canvas,
+            img {
+                width: 260px;
+                background: #efe7d3;
+                border-radius: 4px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <h1>SplitCanvas Admin</h1>
+        <p id="stats">Chargement...</p>
+
+        <h2>Salons</h2>
+        <section id="rooms"></section>
+
+        <h2>Galerie</h2>
+        <section id="gallery"></section>
+
+        <script>
+            const token =
+                sessionStorage.getItem("adminToken") ||
+                prompt("Entrez le token d'administration :");
+
+            const figure = (element, text) => {
+                const f = document.createElement("figure");
+                const caption = document.createElement("figcaption");
+
+                caption.textContent = text;
+                f.append(element, caption);
+
+                return f;
+            };
+
+            const draw = (strokes) => {
+                const canvas = document.createElement("canvas");
+                canvas.width = 520;
+                canvas.height = 398;
+
+                const ctx = canvas.getContext("2d");
+                ctx.lineCap = "round";
+
+                for (const stroke of strokes) {
+                    const [a, b] = s.points;
+                    ctx.globalCompositeOperation =
+                        stroke.tool === "eraser" ? "destination-out" : "source-over";
+                    ctx.strokeStyle = stroke.color;
+                    ctx.lineWidth = stroke.size * canvas.width;
+
+                    ctx.beginPath();
+                    ctx.moveTo(a.x * canvas.width, a.y * canvas.height);
+                    ctx.lineTo(b.x * canvas.width, b.y * canvas.height);
+                    ctx.stroke();
+                }
+
+                return canvas;
+            };
+
+            async function refresh() {
+                const res = await fetch("/api/admin", {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+
+                if (!res.ok) {
+                    sessionStorage.removeItem("adminToken");
+                    stats.textContent = "Erreur d'authentification. Veuillez recharger la page.";
+                    return;
+                }
+
+                sessionStorage.setItem("adminToken", token);
+                const data = await res.json();
+                const active = data.rooms.filter((r) => r.players > 0);
+                const players = active.reduce((sum, r) => sum + r.players, 0);
+                stats.textContent = `Salons actifs: ${active.length} - Joueurs: ${players} - ${data.gallery.length} oeuvres`;
+
+                rooms.replaceChildren(
+                    ...active.map((r) =>
+                        figure(draw(r.strokes), `${r.code} - ${r.players}/2 joueurs`),
+                    ),
+                );
+
+                gallery.replaceChildren(
+                    ...data.gallery.map((art) => {
+                        const img = new Image();
+                        img.src = art.image;
+
+                        return figure(img, art.name);
+                    }),
+                );
+
+                setTimeout(refresh, 3000);
+            }
+
+            refresh();
+        </script>
+    </body>
+</html>

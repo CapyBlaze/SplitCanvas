@@ -5,9 +5,16 @@ import { publicArtworks, saveArtwork } from "./gallery.js";
 
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
-export function registerSockets(io: AppServer) {
-    const rooms = new Map<string, { sides: Map<string, Side>; strokes: Stroke[] }>();
+const rooms = new Map<string, { sides: Map<string, Side>; strokes: Stroke[] }>();
 
+export const adminRooms = () =>
+    [...rooms].map(([code, room]) => ({
+        code: code.slice(0, 8),
+        players: room.sides.size,
+        strokes: room.strokes,
+    }));
+
+export function registerSockets(io: AppServer) {
     io.on("connection", (socket) => {
         const code = String(socket.handshake.auth.room ?? "");
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(code)) {
