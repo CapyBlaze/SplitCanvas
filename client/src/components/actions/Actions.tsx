@@ -31,7 +31,7 @@ export default function Actions() {
     const publish = async () => {
         const image = (await composeArtwork(700)).toDataURL("image/webp", 0.8);
         socket.emit("gallery:save", image, (name) => {
-            notify(name ? `Oeuvre exposée sous le nom "${name}"` : "Impossible d'exposer l'oeuvre");
+            notify(name ? `Artwork exhibited as "${name}"` : "Couldn't exhibit the artwork");
         });
     };
 
@@ -53,27 +53,27 @@ export default function Actions() {
             )}
 
             <div className="actions">
-                <button onClick={download}>Télécharger</button>
-                <button onClick={publish}>Exposer</button>
-                <button onClick={() => socket.emit("gallery:list", setGallery)}>Galerie</button>
+                <button onClick={download}>Download</button>
+                <button onClick={publish}>Exhibit</button>
+                <button onClick={() => socket.emit("gallery:list", setGallery)}>Gallery</button>
             </div>
 
             {gallery && (
                 <div className="gallery">
                     <header>
-                        <h2>Galerie ({gallery.length})</h2>
-                        <button onClick={() => setGallery(null)}>Fermer</button>
+                        <h2>Gallery ({gallery.length})</h2>
+                        <button onClick={() => setGallery(null)}>Close</button>
                     </header>
 
-                    {gallery.length === 0 && <p>Aucune œuvre exposée</p>}
+                    {gallery.length === 0 && <p>No artwork yet</p>}
                     {gallery.map((art) => (
                         <figure key={art.room}>
                             <img src={art.image} alt={art.name} />
                             <figcaption>
                                 <strong>{art.name}</strong>
                                 <small>
-                                    {new Date(art.updatedAt).toLocaleDateString("fr-BE")} - Oeuvre a
-                                    quatre mains
+                                    {new Date(art.updatedAt).toLocaleDateString("en-GB")} - Made by
+                                    two artists
                                 </small>
                             </figcaption>
                         </figure>

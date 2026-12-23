@@ -10,19 +10,19 @@ function Header() {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            window.prompt("Copie ce lien: ", window.location.href);
+            window.prompt("Copy this link: ", window.location.href);
         }
     };
 
     return (
         <>
             <button className="invite" onClick={invite}>
-                Inviter
+                Invite
             </button>
 
             {copied && (
                 <span className="toast" role="status">
-                    Lien copié
+                    Link copied
                 </span>
             )}
 

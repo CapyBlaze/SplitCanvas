@@ -43,10 +43,7 @@ const lines = (strokes: Stroke[]) => new Set(strokes.map((s) => s.id)).size;
 
 export default function Admin() {
     const [token] = useState(
-        () =>
-            sessionStorage.getItem("adminToken") ??
-            prompt("Entrez le token d'administration") ??
-            "",
+        () => sessionStorage.getItem("adminToken") ?? prompt("Enter the admin token") ?? "",
     );
     const [data, setData] = useState<AdminData | null>(null);
     const [error, setError] = useState("");
@@ -66,7 +63,7 @@ export default function Admin() {
             const res = await call("");
             if (!res.ok) {
                 sessionStorage.removeItem("adminToken");
-                setError("Token invalide");
+                setError("Invalid token");
                 return;
             }
 
@@ -74,7 +71,7 @@ export default function Admin() {
             setData(await res.json());
             setError("");
         } catch {
-            setError("Impossible de se connecter au serveur");
+            setError("Can't reach the server");
         }
     }, [call, token]);
 
@@ -98,19 +95,19 @@ export default function Admin() {
     const sum = (key: "players" | "spectators") => rooms.reduce((a, b) => a + b[key], 0);
 
     const stats = [
-        ["Joueurs", sum("players")],
-        ["Spectateurs", sum("spectators")],
-        ["Salons actifs", `${active.length} / ${rooms.length}`],
-        ["Oeuvres", data?.gallery.length ?? 0],
-        ["En ligne depuis", data ? ago(Date.now() - data.uptime * 1000) : "-"],
-        ["Mémoire", data ? `${Math.round(data.memory / 1048576)} Mo` : "-"],
+        ["Players", sum("players")],
+        ["Spectators", sum("spectators")],
+        ["Active rooms", `${active.length} / ${rooms.length}`],
+        ["Artworks", data?.gallery.length ?? 0],
+        ["Online since", data ? ago(Date.now() - data.uptime * 1000) : "-"],
+        ["Memory", data ? `${Math.round(data.memory / 1048576)} MB` : "-"],
     ];
 
     return (
         <main className="admin">
             <header>
                 <h1>SplitCanvas - Admin</h1>
-                <span className={error ? "status down" : "status"}>{error || "En direct"}</span>
+                <span className={error ? "status down" : "status"}>{error || "Live"}</span>
             </header>
 
             <div className="stats">
@@ -123,14 +120,14 @@ export default function Admin() {
             </div>
 
             <div className="title">
-                <h2>Salons</h2>
+                <h2>Rooms</h2>
                 <label>
                     <input
                         type="checkbox"
                         checked={onlyActive}
                         onChange={(e) => setOnlyActive(e.target.checked)}
                     />
-                    Actifs seulement
+                    Active only
                 </label>
             </div>
 
@@ -138,13 +135,13 @@ export default function Admin() {
                 <table>
                     <thead>
                         <tr>
-                            <th>Apercu</th>
-                            <th>Salon</th>
-                            <th>Etat</th>
+                            <th>Preview</th>
+                            <th>Room</th>
+                            <th>Status</th>
                             <th>Spect.</th>
-                            <th>Traits</th>
-                            <th>Créée il y a</th>
-                            <th>Dernier trait</th>
+                            <th>Strokes</th>
+                            <th>Created ago</th>
+                            <th>Last stroke</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -159,14 +156,14 @@ export default function Admin() {
                                 </td>
                                 <td>
                                     <span className={`badge p${room.players}`}>
-                                        {["Vide", "En attente", "En cours"][room.players]} ·{" "}
+                                        {["Empty", "Waiting", "In progress"][room.players]} ·{" "}
                                         {room.players}/2
                                     </span>
                                 </td>
                                 <td>{room.spectators}</td>
                                 <td>{lines(room.strokes)}</td>
                                 <td>{ago(room.createdAt)}</td>
-                                <td>{room.strokes.length ? ago(room.lastActivity) : "Jamais"}</td>
+                                <td>{room.strokes.length ? ago(room.lastActivity) : "Never"}</td>
                                 <td>
                                     <button
                                         onClick={() =>
@@ -175,19 +172,19 @@ export default function Admin() {
                                             )
                                         }
                                     >
-                                        Lien
+                                        Link
                                     </button>
                                     <button
                                         className="danger"
                                         onClick={() =>
                                             act(
-                                                "Vider ce tableau ?",
+                                                "Clear this canvas?",
                                                 `/rooms/${room.code}/clear`,
                                                 "POST",
                                             )
                                         }
                                     >
-                                        Vider
+                                        Clear
                                     </button>
                                 </td>
                             </tr>
@@ -195,11 +192,11 @@ export default function Admin() {
                     </tbody>
                 </table>
 
-                {shown.length === 0 && <p className="empty">Aucun salon pour l'instant.</p>}
+                {shown.length === 0 && <p className="empty">No rooms available at the moment.</p>}
             </div>
 
             <div className="title">
-                <h2>Galerie</h2>
+                <h2>Gallery</h2>
             </div>
             <div className="gallery-grid">
                 {data?.gallery.map((art) => (
@@ -207,18 +204,14 @@ export default function Admin() {
                         <img src={art.image} alt={art.name} />
                         <figcaption>
                             <b>{art.name}</b>
-                            <small>Mis a jour il y a {ago(art.updatedAt)}</small>
+                            <small>Updated {ago(art.updatedAt)} ago</small>
                             <button
                                 className="danger"
                                 onClick={() =>
-                                    act(
-                                        `Supprimer « ${art.name} » ?`,
-                                        `/gallery/${art.room}`,
-                                        "DELETE",
-                                    )
+                                    act(`Delete "${art.name}" ?`, `/gallery/${art.room}`, "DELETE")
                                 }
                             >
-                                Supprimer
+                                Delete
                             </button>
                         </figcaption>
                     </figure>

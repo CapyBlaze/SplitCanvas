@@ -16,8 +16,8 @@ function App() {
             if (e.target instanceof HTMLInputElement && e.target.type !== "color") return;
 
             const key = e.key.toLowerCase();
-            if (key === "p") setTool("brush");
-            if (key === "g") setTool("eraser");
+            if (key === "b") setTool("brush");
+            if (key === "e") setTool("eraser");
 
             if (key === "c") {
                 e.preventDefault();

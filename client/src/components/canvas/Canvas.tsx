@@ -18,12 +18,12 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
     const blocked = !side || players < 2;
     const message =
         players === 0
-            ? "Connexion..."
+            ? "Connecting..."
             : !side
-              ? "Cette oeuvre a déja ses artistes..."
+              ? "This artwork already has its artists"
               : players < 2
-                ? "En attente d'un autre artiste..."
-                : "Réservé à l'autre artiste";
+                ? "Waiting for another artist..."
+                : "Your partner's side";
 
     return (
         <section className="canvas-container">
@@ -45,7 +45,7 @@ function Canvas({ color, brushSize, tool }: CanvasProps) {
                 </div>
             </div>
 
-            <img className="frame" src="/frame0.png" alt="Cadre du tableau" />
+            <img className="frame" src="/frame0.png" alt="Picture frame" />
         </section>
     );
 }

@@ -21,13 +21,13 @@ function Toolbar({
     onToolChange,
 }: ToolbarProps) {
     return (
-        <nav className="toolbar" aria-label="Outils de dessin">
+        <nav className="toolbar" aria-label="Drawing tools">
             <div className="tool-group">
                 <button
                     className={`tool-button ${tool === "brush" ? "active" : ""}`}
                     onClick={() => onToolChange("brush")}
-                    aria-label="Pinceau"
-                    title="Pinceau (P)"
+                    aria-label="Brush"
+                    title="Brush (B)"
                 >
                     ✎
                 </button>
@@ -35,8 +35,8 @@ function Toolbar({
                 <button
                     className={`tool-button ${tool === "eraser" ? "active" : ""}`}
                     onClick={() => onToolChange("eraser")}
-                    aria-label="Gomme"
-                    title="Gomme (G)"
+                    aria-label="Eraser"
+                    title="Eraser (E)"
                 >
                     ✂
                 </button>
@@ -51,7 +51,7 @@ function Toolbar({
                         className={`color ${color === item ? "active" : ""}`}
                         style={{ backgroundColor: item }}
                         onClick={() => onColorChange(item)}
-                        aria-label={`Couleur ${item}`}
+                        aria-label={`Color ${item}`}
                         title={`${item} (${i + 1})`}
                     />
                 ))}
@@ -62,8 +62,8 @@ function Toolbar({
                         type="color"
                         value={color}
                         onChange={(e) => onColorChange(e.target.value)}
-                        aria-label="Sélecteur de couleur personnalisée"
-                        title="Couleur personnalisée (C)"
+                        aria-label="Custom color picker"
+                        title="Custom color (C)"
                     />
                 </label>
             </div>
@@ -76,7 +76,7 @@ function Toolbar({
                         key={size}
                         className={`size-button ${brushSize === size ? "active" : ""}`}
                         onClick={() => onBrushSizeChange(size)}
-                        aria-label={`Taille du pinceau ${size}`}
+                        aria-label={`Brush size ${size}`}
                         title={`${size}px`}
                     >
                         <span
